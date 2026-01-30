@@ -986,7 +986,12 @@ module.exports = {
     tprFileViewRefreshButton: [],
     tprFileViewNotOriginalImporter: [],
     contactUsModal: [],
-    sourceEditorExtensions: [],
+    sourceEditorExtensions: [
+      Path.resolve(
+        __dirname,
+        '../modules/evidence-panel/frontend/js/extensions/evidence-tracker-extension'
+      ),
+    ],
     sourceEditorComponents: [],
     pdfLogEntryHeaderActionComponents: [],
     pdfLogEntryComponents: [],
@@ -1059,6 +1064,7 @@ module.exports = {
     'launchpad',
     'server-ce-scripts',
     'user-activate',
+    'evidence-panel',
   ],
   viewIncludes: {},
 

@@ -1,5 +1,5 @@
 import { Panel, PanelGroup } from 'react-resizable-panels'
-import { ElementType, FC } from 'react'
+import { ElementType, FC, lazy, Suspense } from 'react'
 import { HorizontalResizeHandle } from '../resize/horizontal-resize-handle'
 import classNames from 'classnames'
 import { useLayoutContext } from '@/shared/context/layout-context'
@@ -11,11 +11,21 @@ import EditorSidebar from '@/features/ide-react/components/editor-sidebar'
 import { useTranslation } from 'react-i18next'
 import { useSidebarPane } from '@/features/ide-react/hooks/use-sidebar-pane'
 import { useChatPane } from '@/features/ide-react/hooks/use-chat-pane'
+import { useEvidencePane } from '../../../../../../modules/evidence-panel/frontend/js/hooks/use-evidence-pane'
 import { EditorAndPdf } from '@/features/ide-react/components/editor-and-pdf'
 import HistoryContainer from '@/features/ide-react/components/history-container'
 import getMeta from '@/utils/meta'
 import { useEditorContext } from '@/shared/context/editor-context'
+import { FullSizeLoadingSpinner } from '@/shared/components/loading-spinner'
 import importOverleafModules from '../../../../../macros/import-overleaf-module.macro'
+
+// Lazy load the Evidence Panel to reduce initial bundle size
+const EvidencePanel = lazy(
+  () =>
+    import(
+      '../../../../../../modules/evidence-panel/frontend/js/components/evidence-panel'
+    )
+)
 
 const mainEditorLayoutModalsModules: Array<{
   import: { default: ElementType }
@@ -47,8 +57,21 @@ export const MainLayout: FC = () => {
     handlePaneExpand: handleChatExpand,
   } = useChatPane()
 
+  const {
+    isOpen: evidencePanelIsOpen,
+    panelRef: evidencePanelRef,
+    togglePane: toggleEvidencePanel,
+    resizing: evidencePanelResizing,
+    setResizing: setEvidencePanelResizing,
+    handlePaneCollapse: handleEvidencePanelCollapse,
+    handlePaneExpand: handleEvidencePanelExpand,
+  } = useEvidencePane()
+
   const chatEnabled =
     getMeta('ol-capabilities')?.includes('chat') && !isRestrictedTokenMember
+
+  // Evidence panel is always enabled (can be controlled via settings later)
+  const evidencePanelEnabled = true
 
   const { t } = useTranslation()
 
@@ -60,7 +83,8 @@ export const MainLayout: FC = () => {
           autoSaveId="ide-outer-layout"
           direction="horizontal"
           className={classNames({
-            'ide-panel-group-resizing': sidebarResizing || chatResizing,
+            'ide-panel-group-resizing':
+              sidebarResizing || chatResizing || evidencePanelResizing,
           })}
         >
           {/* sidebar */}
@@ -102,6 +126,38 @@ export const MainLayout: FC = () => {
                 <EditorAndPdf />
               </Panel>
 
+              {evidencePanelEnabled && (
+                <>
+                  <HorizontalResizeHandle
+                    onDoubleClick={toggleEvidencePanel}
+                    resizable={evidencePanelIsOpen}
+                    onDragging={setEvidencePanelResizing}
+                    hitAreaMargins={{ coarse: 0, fine: 0 }}
+                  />
+
+                  {/* evidence panel */}
+                  <Panel
+                    ref={evidencePanelRef}
+                    id="panel-evidence"
+                    order={2}
+                    defaultSize={25}
+                    minSize={10}
+                    maxSize={40}
+                    collapsible
+                    onCollapse={handleEvidencePanelCollapse}
+                    onExpand={handleEvidencePanelExpand}
+                  >
+                    <Suspense
+                      fallback={
+                        <FullSizeLoadingSpinner delay={500} className="pt-4" />
+                      }
+                    >
+                      <EvidencePanel />
+                    </Suspense>
+                  </Panel>
+                </>
+              )}
+
               {chatEnabled && (
                 <>
                   <HorizontalResizeHandle
@@ -115,7 +171,7 @@ export const MainLayout: FC = () => {
                   <Panel
                     ref={chatPanelRef}
                     id="panel-chat"
-                    order={2}
+                    order={3}
                     defaultSize={20}
                     minSize={5}
                     maxSize={30}
