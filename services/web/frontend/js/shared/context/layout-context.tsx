@@ -31,6 +31,7 @@ export type IdeView = 'editor' | 'file' | 'pdf' | 'history'
 export type LayoutContextOwnStates = {
   view: IdeView | null
   chatIsOpen: boolean
+  evidencePanelOpen: boolean
   reviewPanelOpen: boolean
   miniReviewPanelVisible: boolean
   leftMenuShown: boolean
@@ -48,6 +49,9 @@ export type LayoutContextValue = LayoutContextOwnStates & {
   changeLayout: (newLayout: IdeLayout, newView?: IdeView) => void
   setView: (view: IdeView | null) => void
   setChatIsOpen: Dispatch<SetStateAction<LayoutContextValue['chatIsOpen']>>
+  setEvidencePanelOpen: Dispatch<
+    SetStateAction<LayoutContextValue['evidencePanelOpen']>
+  >
   setReviewPanelOpen: Dispatch<
     SetStateAction<LayoutContextValue['reviewPanelOpen']>
   >
@@ -135,6 +139,12 @@ export const LayoutProvider: FC<React.PropsWithChildren> = ({ children }) => {
   // whether the chat pane is open
   const [chatIsOpen, setChatIsOpen] = usePersistedState<boolean>(
     'ui.chatOpen',
+    false
+  )
+
+  // whether the evidence panel is open
+  const [evidencePanelOpen, setEvidencePanelOpen] = usePersistedState<boolean>(
+    'ui.evidencePanelOpen',
     false
   )
 
@@ -332,6 +342,7 @@ export const LayoutProvider: FC<React.PropsWithChildren> = ({ children }) => {
       detachRole,
       changeLayout,
       chatIsOpen,
+      evidencePanelOpen,
       leftMenuShown,
       openFile,
       pdfLayout,
@@ -342,6 +353,7 @@ export const LayoutProvider: FC<React.PropsWithChildren> = ({ children }) => {
       miniReviewPanelVisible,
       loadingStyleSheet,
       setChatIsOpen,
+      setEvidencePanelOpen,
       setLeftMenuShown,
       setOpenFile,
       setPdfLayout,
@@ -361,6 +373,7 @@ export const LayoutProvider: FC<React.PropsWithChildren> = ({ children }) => {
       detachRole,
       changeLayout,
       chatIsOpen,
+      evidencePanelOpen,
       leftMenuShown,
       openFile,
       pdfLayout,
@@ -371,6 +384,7 @@ export const LayoutProvider: FC<React.PropsWithChildren> = ({ children }) => {
       miniReviewPanelVisible,
       loadingStyleSheet,
       setChatIsOpen,
+      setEvidencePanelOpen,
       setLeftMenuShown,
       setOpenFile,
       setPdfLayout,
